@@ -101,7 +101,7 @@ const DUR_MAX = 6;
                     <span></span>{STYLE_COLS.map((c) => <span class="ax">{c}</span>)}
                     {(grid as number[][]).map((row, i) => (<>
                       <span class="ax ax-r">{STYLE_ROWS[i]}</span>
-                      {row.map((v) => <span class={`sq ${v / 35 > 0.55 ? "dk" : ""}`} style={`--a:${Math.min(v / 35, 1)}`}>{v}</span>)}
+                      {row.map((v) => <span class={`sq ${v / 35 > 0.85 ? "dk" : ""}`} style={`--a:${Math.min(v / 35, 1)}`}>{v}</span>)}
                     </>))}
                   </div>
                 </div>
@@ -168,7 +168,7 @@ const DUR_MAX = 6;
   .grid { display: grid; gap: 40px 56px; }
   @media (min-width: 900px) { .grid { grid-template-columns: 1fr 1fr; } .grid.fi { grid-template-columns: repeat(3, 1fr); } }
   figure { margin: 0; }
-  figcaption { font-size: 11px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+  figcaption { font-size: var(--lb, 11px); font-weight: 500; letter-spacing: var(--ls, 0.05em); text-transform: var(--tt, uppercase); color: var(--muted); margin-bottom: 14px; }
   .fine { font-size: 0.82rem; color: var(--text-2); margin: 12px 0 0; max-width: 46ch; }
   .row-label { font-size: 0.85rem; color: var(--text-2); }
 
@@ -178,11 +178,11 @@ const DUR_MAX = 6;
   .seg { display: flex; align-items: center; min-width: 0; padding: 0 8px; font-size: 0.78rem; white-space: nowrap; overflow: hidden; }
   .seg span { overflow: hidden; text-overflow: ellipsis; }
   .stack.p .s0 { background: var(--series-1); color: var(--on-accent); }
-  .stack.p .s1 { background: color-mix(in srgb, var(--series-1) 55%, var(--bg)); color: var(--ink); }
-  .stack.p .s2 { background: color-mix(in srgb, var(--series-1) 25%, var(--bg)); color: var(--ink); }
-  .stack.b .s0 { background: var(--series-2); color: var(--on-accent); }
-  .stack.b .s1 { background: color-mix(in srgb, var(--series-2) 55%, var(--bg)); color: var(--ink); }
-  .stack.b .s2 { background: color-mix(in srgb, var(--series-2) 25%, var(--bg)); color: var(--ink); }
+  .stack.p .s1 { background: color-mix(in srgb, var(--series-1) 40%, var(--bg)); color: var(--ink); }
+  .stack.p .s2 { background: color-mix(in srgb, var(--series-1) 20%, var(--bg)); color: var(--ink); }
+  .stack.b .s0 { background: var(--series-2); color: var(--on-s2, #16181d); }
+  .stack.b .s1 { background: color-mix(in srgb, var(--series-2) 40%, var(--bg)); color: var(--ink); }
+  .stack.b .s2 { background: color-mix(in srgb, var(--series-2) 20%, var(--bg)); color: var(--ink); }
   .stack.q .s0 { background: var(--accent); color: var(--on-accent); }
   .stack.q .s1 { background: color-mix(in srgb, var(--accent) 45%, var(--bg)); color: var(--ink); }
   .stack.q .s2 { background: color-mix(in srgb, var(--accent) 15%, var(--bg)); color: var(--ink); }
@@ -214,14 +214,15 @@ const DUR_MAX = 6;
   .box > span:first-child { min-height: 0; }
   .box { grid-template-rows: 22px repeat(3, 46px); }
   .sq { display: grid; place-items: center; font-size: 0.82rem; border-radius: 3px; font-variant-numeric: tabular-nums; color: var(--ink); }
-  .box.p .sq { background: color-mix(in srgb, var(--series-1) calc(var(--a) * 100%), var(--surface)); }
-  .box.b .sq { background: color-mix(in srgb, var(--series-2) calc(var(--a) * 100%), var(--surface)); }
-  .sq.dk { color: var(--on-accent); }
+  .box.p .sq { background: color-mix(in srgb, var(--series-1) calc(var(--a) * 50%), var(--surface)); }
+  .box.b .sq { background: color-mix(in srgb, var(--series-2) calc(var(--a) * 50%), var(--surface)); }
+  .sq.dk { color: var(--ink); }
+  .box.b .sq.dk { color: var(--ink); }
 
   /* fixed income */
   .big { font-size: clamp(2.6rem, 6vw, 3.4rem); font-weight: 300; line-height: 1; margin: 0 0 18px; color: var(--ink); letter-spacing: -0.02em; }
   .big span { font-size: 1rem; color: var(--text-2); letter-spacing: 0; }
-  .scale { position: relative; height: 10px; background: var(--grid); border-radius: 5px; margin-bottom: 30px; }
+  .scale { position: relative; height: 10px; background: var(--grid); border-radius: 5px; margin-bottom: 40px; }
   .scale-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 5px; }
   .tick { position: absolute; top: 14px; transform: translateX(-50%); font-size: 0.72rem; color: var(--muted); }
   .ladder { display: flex; list-style: none; padding: 0; margin: 0; gap: 3px; }

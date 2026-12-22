@@ -1,42 +1,58 @@
 # Jocari Alpha — design
 
-Reference: a private-banking dashboard screenshot chosen by the owner. Values marked *(est.)* are
-estimated from the screenshot, not measured. Chart series colours are validated with the
-dataviz script and must not be swapped for the UI accent.
+An institutional report with an architect's model at its centre. Chosen by the owner in December 2026
+from several proposals; it replaces the warm off-white dashboard look. Tokens live in
+`site/src/layouts/Base.astro`.
 
 ## Colour
-| Role | Value | Note |
+| Role | Light | Dark |
 |---|---|---|
-| Page | `#F5F2EB` | warm off-white *(est.)* |
-| Surface (raised rows, inputs) | `#FBFAF6` | *(est.)* |
-| Ink | `#16181D` | near-black text *(est.)* |
-| Secondary text | `#5F6168` | *(est.)* |
-| Muted / meta | `#6B6D73` | screenshot ≈ `#8E8F94` *(est.)*, darkened to reach 4.5:1 on the page |
-| Hairline | `#E3DED3` | 1px dividers *(est.)* |
-| Accent (UI) | `#1F2E57` | navy: active tab, selected button *(est.)* |
-| Attention | `#B7791F` fill / `#8F5B12` text | amber, always with an icon; text darkened for 4.5:1 |
-| Series: portfolio / benchmark | `#2A5FA8` / `#B08A3E` | validated; dark mode `#5B8FD6` / `#AD8636` |
-| Gain / loss | `#1C7440` / `#B3362B` | with a sign, never colour alone |
+| Page | `#FFFFFF` | `#0A1626` |
+| Surface / raised | `#F5F7FA` / `#E9EEF4` | `#101F33` / `#172A43` |
+| Ink | `#0B1F3A` | `#EEF3F9` |
+| Secondary / muted text | `#44546A` / `#5C6B80` | `#B4C1D1` / `#8FA0B5` |
+| Hairline | `#D3DBE5` | `#22364F` |
+| Accent (UI) | `#0A2A55` | `#9DC0EC` |
+| Home side panel | `#0A2342`, text `#F3F7FC` | same |
+| Series: portfolio / benchmark | `#0A3D7A` / `#7A8798` | `#7FB0EA` / `#9AA7B8` |
+| Benchmark on the home chart | `#A87A1C` | `#E3B94F` |
+| Gain / loss | `#14683A` / `#A8281F` | `#6CC897` / `#F0948A` |
+
+- Navy always means equity and pale blue always means fixed income, everywhere on the site.
+- Gold is only for the benchmark line on the home chart. Gain and loss carry a sign, never colour alone.
+- Text reaches 4.5:1 in both modes.
 
 ## Type
-- **Sans:** Libre Franklin. Hero figure 300, 56–64px *(est.)*, tracking −0.02em; headings 300;
-  names 500, 15–16px; body 400, 15–16px / 1.6.
-- **No monospace** (the owner found DM Mono labels "AI-looking"): dates, codes and statuses use Libre
-  Franklin with tabular figures.
-- **Labels:** Libre Franklin 500, UPPERCASE, 11px, tracking +0.05em, muted colour.
-- Figures: tabular, right-aligned in lists; typographic minus (−).
+- **Headings:** Source Serif 4, 400, tracking −0.015em. Also the large figures of the home page.
+- **Everything else:** Public Sans 400/500/600, body 15.5px / 1.6.
+- **No monospace.** Dates and codes use tabular figures; typographic minus (−).
+- **Labels:** Public Sans, UPPERCASE, 11px, tracking +0.05em, muted.
+
+## Home: the model
+One pinned stage, eight scenes, one idea each. Navy panel with the words on the left (below the model on
+phones), the model and the table of returns on the right.
+
+1. Five towers of equal height: the share of navy is the share of equity.
+2. One scene per portfolio: its tower opens into fixed income and equity, each labelled.
+3. The model turns square on and becomes the growth of 100 against the benchmark.
+4. It breaks into the funds; the area of each block is its target weight.
+
+- Plain labels next to the thing they name; no metaphor that needs explaining.
+- Only real data: lines stop at each portfolio's last valuation, and a portfolio valued on another date
+  shows that date in its row.
+- Motion explains a change of view. With reduced motion the scenes change at once.
+- Without WebGL, or on screens under 480px high, the page is a plain stacked report.
+- Code: `views/Home.astro` (markup and style), `lib/model.ts` (3D), `lib/stage.js` (pinning),
+  `lib/voyage.js` (data and copy).
 
 ## Layout
-- Max width 1200px *(est.)*; side gutter 16px (phone) / 40px (desktop).
-- Order: header (logo + tabs) → one hero figure → full-width chart → 2–3 equal columns of lists.
-- Logo: J and α joined by one top bar, in a 5px-radius seal (accent tile, on-accent strokes);
-  `site/src/components/Logo.astro`, also the favicon.
-- Lists, not cards: rows separated by 1px hairlines; name left, figure right, detail in mono
-  muted below. Row height ≈ 52px *(est.)*.
-- Chart: annotated (leader line + label for meaningful events), recessive grid, period selector
-  as a segmented control.
+- Inner pages: max width 1200px; gutters 16px (phone) / 40px (desktop). The home stage is full width.
+- Sticky header with a 4px navy rule on top. Logo: `components/Logo.astro`, also the favicon.
+- Portfolio pages: a small ladder of the five portfolios in the header, then figure, chart, composition.
+- Lists, not cards: rows separated by 1px hairlines; name left, figure right.
+- Chart: real time scale, estimated part dashed, recessive grid, period selector as a segmented control.
 
 ## Spacing and shape
-- 8px base. Inside rows 12–16px; between blocks 48px; between page sections 64–80px *(est.)*.
-- Radius: 4px for buttons, inputs and segmented controls *(est.)*; 0 for sections and lists.
-- No shadows. Separation comes from hairlines and white space.
+- 8px base. Inside rows 12–16px; between blocks 48px; between page sections 64–80px.
+- Radius: 2px for buttons, inputs and segmented controls; 0 for sections and lists.
+- No shadows on the interface. The only shadows are those the model casts.

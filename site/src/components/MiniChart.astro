@@ -16,6 +16,8 @@ const k = Math.max(dates.findIndex((d) => d >= liveStart), 0);
 const pts = (vals: number[], from: number, to: number) =>
   vals.slice(from, to + 1).map((v, j) => `${x(from + j).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
 const last = dates.length - 1;
+// Zero-length strokes with round caps: they stay round while the SVG stretches to its column.
+const dot = (v: number[]) => `M${x(last).toFixed(1)} ${y(v[last]).toFixed(1)}h0.01`;
 ---
 <svg class="mini" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} preserveAspectRatio="none">
   <line x1={P} x2={W - P} y1={y(100)} y2={y(100)} class="base" />
@@ -23,8 +25,8 @@ const last = dates.length - 1;
   <polyline points={pts(portfolio, 0, k)} class="p est" />
   {last > k && <polyline points={pts(benchmark, k, last)} class="b" />}
   {last > k && <polyline points={pts(portfolio, k, last)} class="p" />}
-  <circle cx={x(last)} cy={y(benchmark[last])} r="3" class="bd" />
-  <circle cx={x(last)} cy={y(portfolio[last])} r="3" class="pd" />
+  <path d={dot(benchmark)} class="halo" /><path d={dot(benchmark)} class="b end" />
+  <path d={dot(portfolio)} class="halo" /><path d={dot(portfolio)} class="p end" />
 </svg>
 <style>
   .mini { display: block; width: 100%; height: 96px; overflow: visible; }
@@ -32,6 +34,6 @@ const last = dates.length - 1;
   polyline { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
   .p { stroke: var(--series-1); } .b { stroke: var(--series-2); }
   .est { stroke-dasharray: 4 3; }
-  .pd { fill: var(--series-1); stroke: var(--bg); stroke-width: 2; vector-effect: non-scaling-stroke; }
-  .bd { fill: var(--series-2); stroke: var(--bg); stroke-width: 2; vector-effect: non-scaling-stroke; }
+  path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .halo { stroke: var(--bg); stroke-width: 10; } .end { stroke-width: 6; }
 </style>

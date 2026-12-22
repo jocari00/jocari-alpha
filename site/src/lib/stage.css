@@ -1,0 +1,8 @@
+.voyage .stage { position: relative; }
+.voyage :is(p, dl, dd, ul, ol, h1, h2, h3) { margin: 0; } .voyage :is(ul, ol) { list-style: none; padding: 0; }
+.voyage.on .stage { position: sticky; top: var(--hh); height: calc(100svh - var(--hh)); overflow: hidden; }
+.voyage.on .panel { opacity: 0; visibility: hidden; transition: opacity 240ms ease-out, visibility 0s 240ms; }
+.voyage.on .panel.now { opacity: 1; visibility: visible; transition: opacity 460ms ease-out 140ms, visibility 0s; }
+.voyage:not(.on) .only-on { display: none !important; }
+.sr { position: absolute !important; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .voyage.on .panel, .voyage.on .panel.now { transition: none; } }

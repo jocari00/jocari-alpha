@@ -34,7 +34,7 @@ const w = (x: number) => (x ? weight(lang, x) : "–");
         {b.funds.map((f: any) => (
           <tr class="fund-row">
             <th scope="row" class="fund-col">{f.name}</th>
-            {portfolios.map((p) => <td class={`num ${p.weights[f.isin] ? "" : "zero"}`}>{w(p.weights[f.isin] ?? 0)}</td>)}
+            {portfolios.map((p) => <td class={`num ${p.weights[f.isin] ? b.asset : "zero"}`} style={p.weights[f.isin] ? `--w:${Math.min(p.weights[f.isin] / 40, 1).toFixed(3)}` : undefined}>{w(p.weights[f.isin] ?? 0)}</td>)}
           </tr>
         ))}
       </tbody>
@@ -52,7 +52,7 @@ const w = (x: number) => (x ? weight(lang, x) : "–");
   .matrix-scroll { overflow-x: auto; margin: 0 -16px; padding: 0 16px; }
   .matrix-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .matrix { min-width: 760px; font-size: 0.9rem; }
-  .matrix th, .matrix td { padding: 9px 12px; border-bottom: 1px dashed var(--line); }
+  .matrix th, .matrix td { padding: 9px 12px; border-bottom: 1px solid var(--line); }
   .matrix thead th { color: var(--ink); border-bottom: 1px solid var(--ink); white-space: nowrap; }
   .fund-col { text-align: left; position: sticky; left: 0; background: var(--bg); min-width: 280px; }
   .block-row th, .block-row td { background: var(--surface-2); font-weight: 600; color: var(--ink);
@@ -64,6 +64,10 @@ const w = (x: number) => (x ? weight(lang, x) : "–");
   tfoot th { font-family: var(--font); font-size: 0.9rem; letter-spacing: 0; text-transform: none; }
   .cls { display: block; font-family: var(--font); font-size: 12px; color: var(--muted); letter-spacing: 0; }
   .zero { color: var(--muted); }
+  /* The heavier the fund, the deeper the tint, so the mix can be read across the five portfolios. */
+  .fund-row .equity { background: color-mix(in srgb, var(--series-1) calc(6% + var(--w) * 42%), var(--bg)); }
+  .fund-row .fixed_income { background: color-mix(in srgb, var(--fi-deep) calc(6% + var(--w) * 60%), var(--bg)); }
+  .fund-row:hover th { color: var(--accent-ink); }
   tfoot th, tfoot td { font-weight: 600; color: var(--ink); border-top: 1px solid var(--ink); border-bottom: 0; }
   @media (max-width: 720px) { .fund-col { min-width: 210px; } }
 </style>

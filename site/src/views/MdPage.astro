@@ -13,6 +13,7 @@ const linkedin = name === "about" ? page.frontmatter.linkedin : null;
 <Base lang={lang} title={page.title} path={`${name}/`} heading={page.title}>
   <div slot="head" style="height:1rem"></div>
   <article class="prose md"><Content /></article>
+  <div class="after">
   {name === "about" && (
     <p>{lang === "en" ? "I also invest my own money in several of these funds. " : "Además, invierto mi propio dinero en varios de estos fondos. "}
       <a href={href(lang, "about/portfolio/")}>{lang === "en" ? "Here you can see my portfolio" : "Aquí puedes ver mi cartera"}</a>.</p>
@@ -22,5 +23,17 @@ const linkedin = name === "about" ? page.frontmatter.linkedin : null;
       ? <>{t.inquiries}: <a href={linkedin} rel="noopener">LinkedIn</a></>
       : <span class="placeholder">{t.inquiries}: LinkedIn</span>}</p>
   )}
+  </div>
 </Base>
-<style>.md { margin-top: 2.5rem; } .md :global(h2:first-child) { margin-top: 0; }</style>
+<style>
+  .md { margin-top: 2.5rem; } .md :global(h2:first-child) { margin-top: 0; }
+  @media (min-width: 1000px) {
+    .md { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); column-gap: 64px; }
+    .md :global(> *) { grid-column: 2; max-width: 68ch; }
+    .md :global(> h2) { grid-column: 1; margin: 3.5rem 0 0; line-height: 1.25; }
+    .md :global(> h2 + *) { margin-top: 3.6rem; }
+    .md :global(> h2:first-child + *) { margin-top: 0.1rem; }
+    .md :global(> ul) { padding-left: 1.1rem; }
+    .after { margin-left: calc((100% - 64px) / 3.2 + 64px); }
+  }
+</style>

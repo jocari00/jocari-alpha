@@ -87,8 +87,9 @@ const groups = [["fixed_income", t.fixedIncome], ["equity", t.equity]].map(([ac,
   .figs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 8px 0 24px; }
   .figs dd { margin: 4px 0 0; font-size: 1.5rem; font-weight: 300; font-variant-numeric: tabular-nums; }
   .weights { width: 100%; border-collapse: collapse; margin: 8px 0 32px; }
-  .weights th { text-align: left; font-size: 11px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase;
+  .weights th { text-align: left; font-size: var(--lb, 11px); font-weight: 500; letter-spacing: var(--ls, 0.05em); text-transform: var(--tt, uppercase);
                 color: var(--muted); padding: 0 0 8px; border-bottom: 1px solid var(--line); }
+  .weights th.num { text-align: right; }
   .weights td { padding: 12px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
   .num { text-align: right; font-variant-numeric: tabular-nums; }
   .name { font-weight: 500; }

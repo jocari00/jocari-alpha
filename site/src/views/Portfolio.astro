@@ -6,6 +6,7 @@ import { T, href, pct, pp, fmtDate, fmtPeriod, weight } from "../lib/i18n.js";
 import { loadPortfolios, loadResults, loadInstruments, composition, chartSeries, PORTFOLIO_IDS } from "../lib/data.js";
 import { listCommentary, getEditorial } from "../lib/content.js";
 import XRay from "../components/XRay.astro";
+import LadderNav from "../components/LadderNav.astro";
 interface Props { lang: "en" | "es"; id: string }
 const { lang, id } = Astro.props;
 const t = T[lang];
@@ -32,7 +33,8 @@ const kicker = lang === "en"
   ? `Model portfolio with ${p.equity}% equity and ${p.fixedIncome}% fixed income`
   : `Cartera modelo con un ${p.equity} % de renta variable y un ${p.fixedIncome} % de renta fija`;
 ---
-<Base lang={lang} title={p.name} path={`portfolios/${id}/`} heading={p.name} lede={kicker}>
+<Base lang={lang} title={p.name} path={`portfolios/${id}/`} heading={p.name} lede={kicker} head="aside">
+  <LadderNav slot="head" lang={lang} portfolios={all} id={id} />
   {ytd && (
     <div slot="head" class="stats">
       <p class="hero-num">{pct(lang, ytd.p)}</p>
@@ -57,9 +59,10 @@ const kicker = lang === "en"
     )}
   <p class="muted">{t.estimatedNote(fmtDate(lang, results.base_date), fmtDate(lang, results.live_start))}</p>
 
-<div class="two">
+  <div class="two">
     <section>
       <h2>{t.composition}</h2>
+      {ed.profiles?.[id]?.description && <p>{ed.profiles[id].description}</p>}
       <Composition lang={lang} blocks={composition(p, ins)} fundNotes={ed.funds} blockNotes={ed.blocks} />
       <h2>{t.commentary}</h2>
       {ed.portfolios?.[id]
@@ -95,12 +98,13 @@ const kicker = lang === "en"
   .stats { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 56px; margin: 2rem 0 2.5rem; }
   .hero-num { font-size: clamp(3rem, 8vw, 4rem); line-height: 1; font-weight: 300; color: var(--ink); margin: 0; letter-spacing: -0.02em; }
   dl { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: 0 0 6px; }
-  dt { font-family: var(--font); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  dt { font-family: var(--font); font-size: var(--lb, 11px); letter-spacing: var(--ls, 0.05em); text-transform: var(--tt, uppercase); color: var(--muted); margin-bottom: 4px; }
   dd { margin: 0; font-size: 1.15rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+  dd.pos { color: var(--pos); } dd.neg { color: var(--neg); }
   .chart-empty { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 28px 24px; margin: 0 0 1rem;
                  min-height: 220px; display: flex; flex-direction: column; justify-content: center; }
   .chart-empty p { max-width: 62ch; color: var(--text-2); margin: 0; }
-  .chart-empty .ce-title { font-family: var(--font); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.6rem; }
+  .chart-empty .ce-title { font-family: var(--font); font-size: var(--lb, 11px); letter-spacing: var(--ls, 0.05em); text-transform: var(--tt, uppercase); color: var(--muted); margin-bottom: 0.6rem; }
   .two { display: grid; gap: 0 64px; }
   @media (min-width: 900px) { .two { grid-template-columns: 1.7fr 1fr; } }
   .bench { list-style: none; padding: 0; margin: 0 0 1rem; border-top: 1px solid var(--line); }
@@ -111,5 +115,5 @@ const kicker = lang === "en"
   .pager a { display: flex; flex-direction: column; text-decoration: none; font-size: 1.25rem; font-weight: 300; color: var(--ink); }
   .pager a:hover { color: var(--accent-ink); }
   .pager .nx { text-align: right; }
-  .pager .muted { font-family: var(--font); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; }
+  .pager .muted { font-family: var(--font); font-size: var(--lb, 11px); letter-spacing: var(--ls, 0.05em); text-transform: var(--tt, uppercase); }
 </style>

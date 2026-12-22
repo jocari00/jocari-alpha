@@ -64,6 +64,7 @@ const summary = last > 0
     const nf = new Intl.NumberFormat(d.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const df = new Intl.DateTimeFormat(d.locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
     const mf = new Intl.DateTimeFormat(d.locale, { month: "short", year: "numeric", timeZone: "UTC" });
+    const sf = new Intl.DateTimeFormat(d.locale, { day: "numeric", month: "short", timeZone: "UTC" });
     const toDate = (t: any) => typeof t === "string" ? new Date(t + "T00:00:00Z")
       : new Date(Date.UTC(t.year, t.month - 1, t.day));
 
@@ -82,8 +83,9 @@ const summary = last > 0
           return [];
         } },
       timeScale: { borderVisible: false, fixLeftEdge: true, fixRightEdge: true,
-                   tickMarkFormatter: (t: any) => mf.format(toDate(t)) },
-      rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.15, bottom: 0.1 } },
+                   // type 2 = a day inside a month: with the day, so no month label repeats.
+                   tickMarkFormatter: (t: any, type: number) => (type >= 2 ? sf : mf).format(toDate(t)) },
+      rightPriceScale: { minimumWidth: 66, borderVisible: false, scaleMargins: { top: 0.15, bottom: 0.1 } },
       crosshair: { horzLine: { visible: false, labelVisible: false } },
     });
 
@@ -100,12 +102,21 @@ const summary = last > 0
     const p = split(d.portfolio), b = split(d.benchmark);
     const hasLive = p.live.length > 1;
     const series = {
-      pEst: mk("", true, hasLive ? "" : d.labels.portfolio, !hasLive), bEst: mk("", true, hasLive ? "" : d.labels.benchmark, !hasLive),
-      pLive: hasLive ? mk("", false, d.labels.portfolio, true) : null,
-      bLive: hasLive ? mk("", false, d.labels.benchmark, true) : null,
+      pEst: mk("", true, "", !hasLive), bEst: mk("", true, "", !hasLive),
+      pLive: hasLive ? mk("", false, "", true) : null,
+      bLive: hasLive ? mk("", false, "", true) : null,
     };
     series.pEst.setData(p.est); series.bEst.setData(b.est);
     series.pLive?.setData(p.live); series.bLive?.setData(b.live);
+    // The library spaces points by index, so ten months would look as wide as one week. Empty
+    // weekly dates (time only, no value) fill the gaps and give the axis a true time scale.
+    const gaps: { time: string }[] = [];
+    const DAY = 86400000;
+    for (let i = 1; i < d.dates.length; i++) {
+      const to = Date.parse(d.dates[i]);
+      for (let ms = Date.parse(d.dates[i - 1]) + 7 * DAY; ms < to - 3 * DAY; ms += 7 * DAY) gaps.push({ time: new Date(ms).toISOString().slice(0, 10) });
+    }
+    if (gaps.length) mk("", false, "", false).setData(gaps);
     const paint = () => {
       const c1 = css(fig, "--series-1"), c2 = css(fig, "--series-2");
       chart.applyOptions({
@@ -181,15 +192,15 @@ const summary = last > 0
   :global(.key-1) { border-color: var(--series-1); }
   :global(.key-2) { border-color: var(--series-2); }
   .key-dash { border-top: 2px dashed var(--muted); }
-  .chart { position: relative; height: 340px; }
+  .chart { position: relative; height: 380px; }
   .note { position: absolute; top: 0; z-index: 2; width: 0; border-left: 1px solid var(--muted); pointer-events: none; }
-  .note-text { position: absolute; top: 0; left: 8px; white-space: nowrap; font-family: var(--font); font-size: 11px;
+  .note-text { position: absolute; top: 0; left: 8px; white-space: nowrap; font-family: var(--font); font-size: var(--lb, 11px);
                color: var(--text-2); background: var(--bg); padding: 0 4px; }
   .note.flip .note-text { left: auto; right: 8px; }
   @media (max-width: 600px) { .chart { height: 260px; } }
   .tip { position: absolute; top: 0; left: 0; z-index: 3; pointer-events: none; background: var(--surface);
-         border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 0.8rem; color: var(--text);
-         box-shadow: 0 2px 8px rgb(0 0 0 / 0.08); white-space: nowrap; }
+         border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px; font-size: 0.8rem; color: var(--text);
+         white-space: nowrap; }
   .data-table { margin-top: 10px; font-size: 0.875rem; }
   .data-table summary { cursor: pointer; color: var(--text-2); }
 </style>

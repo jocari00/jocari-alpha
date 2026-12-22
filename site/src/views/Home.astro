@@ -1,50 +1,124 @@
 ---
+// Home: an institutional report with an architect's model in place of its flat chart. Five towers
+// of the same height; navy is equity, pale is fixed income. The model turns into the real growth chart
+// (seen square on, so it reads exactly) and then into the funds, each face as large as its weight.
 import Base from "../layouts/Base.astro";
-import Spectrum from "../components/Spectrum.astro";
-import CommentaryShowcase from "../components/CommentaryShowcase.astro";
-import DecisionTimeline from "../components/DecisionTimeline.astro";
-import { T, href, fmtDate } from "../lib/i18n.js";
-import { loadPortfolios, loadResults } from "../lib/data.js";
+import HomeTail from "../components/HomeTail.astro";
+import "../lib/stage.css";
+import { href, pp } from "../lib/i18n.js";
+import { voyage } from "../lib/voyage.js";
 interface Props { lang: "en" | "es" }
 const { lang } = Astro.props;
-const t = T[lang];
-const results = loadResults();
-const portfolios = loadPortfolios();
-const en = lang === "en";
+const { t, rows, has, text, payload } = voyage(lang);
+const legend = [...new Map(rows.flatMap((p) => p.blocks).map((b: any) => [b.id, b])).values()];
 ---
-<Base lang={lang}
-      heading={en ? "Five model portfolios, from all bonds to all equity." : "Cinco carteras modelo, de todo bonos a todo bolsa."}
->
-  <p slot="head" class="lede">{en
-    ? <>Each one is measured every month against a passive mix with the same share of equity. Every decision is <a href="#decision-log">recorded publicly</a> before it takes effect.</>
-    : <>Cada una se mide cada mes frente a una combinación pasiva con su mismo peso en renta variable. Cada decisión se <a href="#decision-log">registra públicamente</a> antes de entrar en vigor.</>}</p>
-  <div slot="head" class="cta-row">
-    <a class="btn-primary" href={href(lang, "portfolios/")}>{en ? "See the portfolios" : "Ver las carteras"}</a>
-  </div>
-  <Spectrum lang={lang} portfolios={portfolios} results={results} />
-  <p class="muted note">{t.estimatedNote(fmtDate(lang, results.base_date), fmtDate(lang, results.live_start))}
-    {" "}<a href={href(lang, "methodology/")}>{t.nav.methodology}</a></p>
-
-  <h2>{t.nav.commentary}</h2>
-  <CommentaryShowcase lang={lang} />
-
-  <div class="log" id="decision-log">
-    <div>
-      <h2>{en ? "Decision log" : "Registro de decisiones"}</h2>
-      <p class="log-intro">{en
-        ? "Every change to a portfolio's weights is committed to a public repository before it takes effect. The commit date is the proof that the decision came before the result."
-        : "Cada cambio en los pesos de una cartera se registra en un repositorio público antes de entrar en vigor. La fecha del commit demuestra que la decisión fue anterior al resultado."}</p>
-      <p><a class="btn-quiet" href="https://github.com/jocari00/jocari-alpha/commits/main/decisions" rel="noopener">{en ? "See every commit on GitHub →" : "Ver todos los commits en GitHub →"}</a></p>
+<Base lang={lang} bleed>
+  <section class="voyage inst" data-inst={payload} data-fi={t.fixedIncome} data-eq={t.equity}>
+    <div class="stage">
+      <div class="side">
+        <div class="panel">
+          <h1>{text.h1}</h1>
+          <div class="foot"><p class="lede">{text.lede[0]}<a href="#decision-log">{text.lede[1]}</a>{text.lede[2]}</p>
+            <a class="go" href={href(lang, "portfolios/")}>{text.see}</a></div>
+        </div>
+        {rows.map((p) => (
+          <article class="panel">
+            <div><h2>{p.name}</h2><p class="mix">{p.mix}</p></div>
+            <div class="foot">
+              <p class="obj">{p.objective}</p>
+              {p.valued && <dl><div><dt>{text.ytd}{p.own && `, ${p.own}`}{p.est && ` (${t.estimated.toLowerCase()})`}</dt><dd class="hero">{p.prt}</dd></div>
+                <div><dt>{t.benchmark}</dt><dd>{p.brt}</dd></div></dl>}
+              <a class="go" href={href(lang, `portfolios/${p.id}/`)} aria-label={`${text.open}: ${p.name}`}>{text.open}</a>
+            </div>
+          </article>
+        ))}
+        {has && <div class="panel"><h2>{t.chartTitle}</h2><div class="foot"><p class="obj">{text.live}</p><p class="small">{text.note}</p><a class="go" href={href(lang, "methodology/")}>{t.nav.methodology}</a></div></div>}
+        <div class="panel">
+          <h2>{text.weights}</h2>
+          <div class="foot"><ul class="legend">{legend.map((b: any) => <li><i class={`c-${b.id}`}></i>{b.label}</li>)}</ul><p class="small">{t.staticWeights}</p></div>
+        </div>
+      </div>
+      <div class="board">
+        <figure class="only-on">
+          <canvas aria-hidden="true"></canvas><svg aria-hidden="true"></svg><div class="labels" aria-hidden="true"></div>
+          <p class="keys k-mix" aria-hidden="true"><span><i class="c-credit_flexible"></i>{t.fixedIncome}</span><span><i class="c-equity"></i>{t.equity}</span></p>
+          <p class="keys k-perf" aria-hidden="true"><span><i class="c-equity"></i>{t.portfolio}</span><span><i class="gold"></i>{t.benchmark}</span></p>
+          <div class="picker" role="group" aria-label={t.nav.portfolios}>{rows.map((p, i) => <button type="button" data-pick={i} aria-pressed="false">{p.name}</button>)}</div>
+        </figure>
+        {has && (
+          <div class="blotter"><table>
+            <caption>{text.asof}</caption>
+            <thead><tr><th></th><th class="num">{t.equity}</th><th class="num">{t.portfolio}</th><th class="num">{t.benchmark}</th><th class="num">{t.difference}</th></tr></thead>
+            <tbody>{rows.map((p, i) => (
+              <tr data-row={i}><td><a href={href(lang, `portfolios/${p.id}/`)}>{p.name}</a>{p.own && <span class="own"> {p.own}</span>}</td><td class="num">{p.eq} %</td><td class="num strong">{p.prt}</td><td class="num">{p.brt}</td><td class="num">{pp(lang, p.pr - p.br)}</td></tr>
+            ))}</tbody>
+          </table></div>
+        )}
+        <ul class="sr">{rows.map((p) => <li>{p.name}: {p.blocks.flatMap((b: any) => b.funds).map((f: any) => `${f.name} ${f.wt}`).join(", ")}</li>)}</ul>
+      </div>
     </div>
-    <DecisionTimeline lang={lang} />
-  </div>
+  </section>
+  <HomeTail lang={lang} />
 </Base>
+
 <style>
-  .note { margin-top: 1rem; max-width: 80ch; }
-  .cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 1.75rem; }
-  .log { display: grid; gap: 8px 64px; margin-top: 1rem; }
-  @media (min-width: 900px) { .log { grid-template-columns: 1fr 1.3fr; align-items: start; } .log :global(.timeline) { margin-top: 4.5rem; } }
-  .log { scroll-margin-top: 24px; }
-  @media (prefers-reduced-motion: no-preference) { :global(html) { scroll-behavior: smooth; } }
-  .log-intro { color: var(--text-2); max-width: 46ch; }
+  .inst { --side: #0a2342; --pale: #f3f7fc; }
+  .side { background: var(--side); color: var(--pale); }
+  .side :is(h1, h2) { color: inherit; font-size: clamp(2.1rem, 3.7vw, 3.7rem); line-height: 1.08; text-wrap: balance; }
+  .side .panel { display: flex; flex-direction: column; justify-content: space-between; gap: 28px; padding: clamp(24px, 3.4vw, 52px); }
+  .foot { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
+  .lede, .obj { color: inherit; font-size: 1.08rem; line-height: 1.55; max-width: 38ch; } .lede a { color: inherit; }
+  .obj { font-family: var(--display); font-size: 1.3rem; line-height: 1.4; }
+  .mix { margin-top: 10px !important; color: #b7c8dd; }
+  .small { font-size: 0.86rem; line-height: 1.55; color: #b7c8dd; max-width: 44ch; }
+  .go { color: inherit; font-weight: 600; font-size: 0.94rem; text-decoration: none; padding: 11px 20px; border: 1px solid #6f8bad; border-radius: 2px; transition: background 160ms, color 160ms; }
+  .go:hover { background: var(--pale); color: var(--side); } .side a:focus-visible { outline-color: var(--pale); }
+  dl { display: flex; align-items: flex-end; gap: 32px; } dt { font-size: 0.8rem; color: #b7c8dd; margin-bottom: 4px; } dd { font-size: 1.2rem; }
+  .hero { font-family: var(--display); font-size: clamp(2.4rem, 3.8vw, 3.6rem); font-weight: 400; line-height: 0.95; letter-spacing: -0.02em; }
+  .legend { display: grid; gap: 10px; font-size: 0.95rem; } .legend i { display: inline-block; width: 14px; height: 14px; margin-right: 12px; vertical-align: -2px; outline: 1px solid #ffffff33; }
+  /* weights: light blues are fixed income, deep blues equity */
+  .inst { --c1: #dfe8f2; --c2: #b9cadd; --c3: #8ea8c5; --c4: #0a3d7a; --c5: #3d74b5; }
+  .c-liquidity_short_term { background: var(--c1); } .c-credit_flexible { background: var(--c2); } .c-defensive_alternatives { background: var(--c3); } .c-equity { background: var(--c4); } .c-aggressive_alternatives { background: var(--c5); }
+
+  .board { background: var(--bg); min-width: 0; } figure { margin: 0; position: relative; }
+  canvas, svg { position: absolute; inset: 0; width: 100%; height: 100%; } svg, .labels { pointer-events: none; } canvas:global(.hot) { cursor: pointer; }
+  .board { background: linear-gradient(180deg, #e4ebf3, #f7f9fb 78%); --gold: #a87a1c; } :global([data-theme="dark"]) .board { background: linear-gradient(180deg, #14263d, #0a1626 78%); --gold: #e3b94f; }
+  @media (prefers-color-scheme: dark) { :global(html:not([data-theme="light"])) .board { background: linear-gradient(180deg, #14263d, #0a1626 78%); --gold: #e3b94f; } }
+  :global([data-theme="dark"]) .c-equity { background: #2f6db5; } :global([data-theme="dark"]) .c-aggressive_alternatives { background: #4179bd; }
+  @media (prefers-color-scheme: dark) { :global(html:not([data-theme="light"])) .c-equity { background: #2f6db5; } :global(html:not([data-theme="light"])) .c-aggressive_alternatives { background: #4179bd; } }
+  .blotter { background: var(--bg); position: relative; }
+  .labels { position: absolute; inset: 0; overflow: hidden; }
+  .labels :global(div) { position: absolute; left: 0; top: 0; font-size: 0.82rem; line-height: 1.25; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; animation: lab 520ms ease-out 380ms both; }
+  .labels :global(.big) { font-family: var(--display); font-size: 1.15rem; } .labels :global(.big b) { display: block; font-weight: 400; font-size: 2.3rem; line-height: 1; letter-spacing: -0.02em; }
+  .labels :global(.dim) { color: var(--muted); } .labels :global(.two) { white-space: normal; width: 116px; } .labels :global(.cur) { font-weight: 600; }
+  .labels :global(.fund) { white-space: normal; overflow: hidden; padding: 7px 9px; font-size: 0.78rem; line-height: 1.2; color: #0b1f3a; } .labels :global(.fund b) { display: block; font-size: 1rem; } .labels :global(.fund.eq) { color: #fff; } .labels :global(.fund) { text-overflow: ellipsis; } .labels :global(.fund.slim) { padding-block: 2px; white-space: nowrap; text-overflow: ellipsis; } .labels :global(.fund.slim b) { display: inline; font-size: inherit; margin-right: 6px; }
+  .keys { position: absolute; left: 24px; top: 20px; display: flex; gap: 20px; font-size: 0.86rem; transition: opacity 260ms; } .keys i { display: inline-block; width: 13px; height: 13px; margin-right: 8px; vertical-align: -1px; } .keys .gold { height: 0; width: 20px; border-top: 3px dashed var(--gold); vertical-align: 4px; }
+  .on:not([data-at="6"]) .k-perf, .on:is([data-at="6"], [data-at="7"]) .k-mix { opacity: 0; }
+  .on[data-at="0"] .k-mix { top: auto; bottom: 22px; }
+  .picker { position: absolute; right: 24px; top: 12px; display: flex; border: 1px solid var(--line); background: var(--bg); opacity: 0; visibility: hidden; transition: opacity 260ms; } .on:is([data-at="6"], [data-at="7"]) .picker { opacity: 1; visibility: visible; }
+  .picker button { font: 500 0.8rem var(--font); min-height: 34px; padding: 0 12px; border: 0; background: none; color: var(--text-2); cursor: pointer; } .picker button + button { border-left: 1px solid var(--line); } .picker button:hover { color: var(--ink); } .picker button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+  .blotter tbody tr { cursor: pointer; } .own { color: var(--muted); font-size: 0.8rem; }
+  @keyframes lab { from { opacity: 0; } } @media (prefers-reduced-motion: reduce) { .labels :global(div) { animation: none; } }
+  @media (max-width: 860px) { .keys { left: 16px; top: 12px; font-size: 0.78rem; } .on:is([data-at="6"], [data-at="7"]) .keys { display: none; } .picker { left: 12px; right: 12px; top: 8px; } .picker button { flex: 1 1 auto; padding: 0 2px; font-size: 0.68rem; min-height: 40px; } .labels :global(div) { font-size: 0.7rem; } .labels :global(.big) { font-size: 0.95rem; } .labels :global(.big b) { font-size: 1.8rem; } .labels :global(.fund) { font-size: 0.62rem; padding: 4px; hyphens: auto; } .labels :global(.fund b) { font-size: 0.74rem; } .labels :global(.fund.slim) { padding: 0 4px; line-height: 1.1; } }
+  svg :global(text) { font: 400 12px var(--font); fill: var(--muted); font-variant-numeric: tabular-nums; }
+  svg :global(text.nm) { font-size: 13px; } svg :global(.sel) { fill: var(--ink); font-weight: 600; }
+  .blotter { padding: 0 clamp(16px, 2.6vw, 40px) 18px; } table { font-size: 0.88rem; } caption { text-align: left; font-size: 0.8rem; color: var(--muted); padding: 10px 0 2px; }
+  .blotter :is(th, td) { padding-block: 7px; } .blotter tr { transition: background 260ms; } .strong { font-weight: 600; }
+  .blotter td a { color: var(--ink); text-decoration: none; } .blotter tr:hover td { background: var(--surface); } tbody tr:last-child td { border-bottom: 0; }
+  .blotter tr:global(.cur) td { background: var(--surface-2); } .blotter tr:global(.cur) a { font-weight: 600; } .blotter tr:global(.cur) td:first-child { box-shadow: -12px 0 0 var(--surface-2); } .blotter tr:global(.cur) td:last-child { box-shadow: 12px 0 0 var(--surface-2); }
+
+  .on .stage { display: grid; grid-template-columns: minmax(340px, 36%) 1fr; }
+  .on .side { position: relative; } .on .side .panel { position: absolute; inset: 0; }
+  .on .foot, .on .side :is(h1, h2) { transform: translateY(10px); transition: transform 560ms cubic-bezier(.16, 1, .3, 1) 120ms; } .on .now :is(.foot, h1, h2) { transform: none; }
+  .on .board { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; } .on figure { min-height: 0; overflow: hidden; }
+  .inst:not(.on) .side .panel { border-bottom: 1px solid #24405f; }
+  @media (max-width: 860px) {
+    .on .stage { grid-template-columns: 1fr; grid-template-rows: 46% 54%; } .on .board { order: -1; display: block; } .on figure { height: 100%; } .on .blotter { display: none; }
+    .side .panel { padding: 22px 20px; gap: 14px; } .foot { gap: 14px; } .side :is(h1, h2) { font-size: clamp(1.7rem, 7.4vw, 2.4rem); } .obj { font-size: 1.08rem; } .lede { font-size: 0.98rem; } .legend { gap: 5px; font-size: 0.86rem; } .hero { font-size: 2.2rem; }
+    .mix { margin-top: 4px !important; } .go { padding: 9px 16px; }
+  }
+  @media (max-height: 760px) and (min-width: 861px) { .blotter :is(th, td) { padding-block: 4px; } .foot { gap: 16px; } .side .panel { padding-block: 26px; } }
+  @media (prefers-reduced-motion: reduce) { .on .foot, .on .side :is(h1, h2) { transition: none; transform: none; } }
 </style>
+
+<script src="../lib/model.ts"></script>

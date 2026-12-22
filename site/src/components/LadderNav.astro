@@ -1,0 +1,31 @@
+---
+// The home page's staircase in small: where this portfolio sits between all bonds and all
+// equity, and a direct link to the other four.
+import { T, href } from "../lib/i18n.js";
+interface Props { lang: "en" | "es"; portfolios: any[]; id: string }
+const { lang, portfolios, id } = Astro.props;
+---
+<nav class="ladder-nav head-figure" aria-label={T[lang].ladder}>
+  <ol>
+    {portfolios.map((p) => (
+      <li><a href={href(lang, `portfolios/${p.id}/`)} aria-current={p.id === id ? "page" : undefined}>
+        <span class="step" aria-hidden="true"><i style={`height:${p.equity}%`}></i></span>
+        <span class="nm">{p.name}</span>
+      </a></li>
+    ))}
+  </ol>
+</nav>
+<style>
+  .ladder-nav { margin-top: 28px; }
+  ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); }
+  a { display: block; text-decoration: none; color: var(--text-2); }
+  .step { display: block; position: relative; height: 84px; background: color-mix(in srgb, var(--fi) 55%, var(--bg)); overflow: hidden; }
+  .step i { position: absolute; inset: auto 0 0; background: color-mix(in srgb, var(--series-1) 38%, var(--bg)); transition: background 180ms ease-out; }
+  li:first-child .step { border-radius: 4px 0 0 4px; } li:last-child .step { border-radius: 0 4px 4px 0; }
+  .nm { display: block; position: relative; margin-top: 10px; font-size: 0.69rem; }
+  a:hover { color: var(--ink); } a:hover .step i { background: color-mix(in srgb, var(--series-1) 65%, var(--bg)); }
+  a[aria-current] { color: var(--ink); font-weight: 600; }
+  a[aria-current] .step { background: var(--fi); } a[aria-current] .step i { background: var(--series-1); }
+  a[aria-current] .nm::before { content: ""; position: absolute; inset: -6px 0 auto; height: 2px; background: var(--accent); }
+  @media (min-width: 960px) { .ladder-nav { margin-top: 8px; } }
+</style>

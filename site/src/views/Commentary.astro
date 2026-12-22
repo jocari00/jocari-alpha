@@ -72,7 +72,7 @@ const toc = c.filled ? c.headings : [];
     .pager { grid-template-columns: 1fr 1fr; }
     .pager a.all { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
   }
-  .pager .muted { font-size: 11px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; }
+  .pager .muted { font-size: var(--lb, 11px); font-weight: 500; letter-spacing: var(--ls, 0.05em); text-transform: var(--tt, uppercase); }
 </style>
 <script>
   // Highlight the section being read in the side index.
